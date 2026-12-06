@@ -125,10 +125,16 @@ async function requireRole(...roles) {
         showAccessDenied();
         return new Promise(() => {});
     }
-    // Cosmetic only: the API enforces access. Hide admin-only links from other roles.
+    // Cosmetic only: the API enforces access. Hide admin-only links from other roles, and elements whose
+    // data-roles (space-separated roles, spec 019) does not list the user's role.
     if (user.role !== 'ADMINISTRATEUR') {
         document.querySelectorAll('[data-admin-only]').forEach(element => element.remove());
     }
+    document.querySelectorAll('[data-roles]').forEach(element => {
+        if (!element.dataset.roles.split(/\s+/).includes(user.role)) {
+            element.remove();
+        }
+    });
     return user;
 }
 

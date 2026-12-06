@@ -283,8 +283,8 @@ paths:
     get:
       summary: Current activity of a line
       description: >
-        Opérateur or Administrateur session, or the token of this reader (line kiosk); another reader's token gets 403.
-        An activity chosen before today (station time zone) is not reported: from midnight, a line with exactly one
+        Opérateur, Chef d'équipe or Administrateur session, or the token of this reader (line kiosk); another reader's
+        token gets 403. An activity chosen before today (station time zone) is not reported: from midnight, a line with exactly one
         associated active activity has it as current activity until someone changes it, any other line has none. A
         reader in ENREGISTREMENT mode gets 400; an unknown or deleted reader gets 404.
       operationId: getLineActivity
@@ -447,7 +447,7 @@ paths:
       description: >
         Every picker not deleted, by lastname then firstname, with the hours entered for the day (null when none), the number of
         records attributed to the picker that day on all readers, and missingHours when there are records but no
-        hours. The day is a day of the station time zone; today by default, a future day is refused. Administrateur.
+        hours. The day is a day of the station time zone; today by default, a future day is refused. Administrateur or Chef d'équipe.
       operationId: getWorkDay
       tags: [WorkHours]
       parameters:
@@ -475,7 +475,7 @@ paths:
         removes them. Pickers not listed are unchanged. All or nothing: an invalid entry (hours not a multiple of
         0.25 between 0.25 and 24, a picker listed twice) answers 400, an unknown or deleted picker 404, and nothing is saved.
         A day after today in the station time zone is refused (400). The session's user and the current time are
-        stored as the last change of each written entry. Administrateur.
+        stored as the last change of each written entry. Administrateur or Chef d'équipe.
       operationId: saveWorkDay
       tags: [WorkHours]
       requestBody:
@@ -686,7 +686,7 @@ paths:
           format: uuid
     get:
       summary: Get a registration session and the tags read since Start
-      description: Only the Administrateur who started the session can read it.
+      description: Only the user who started the session can read it.
       operationId: getRegistrationSession
       tags: [Registration]
       responses:
@@ -798,10 +798,10 @@ paths:
         without a picker form one row with a null pickerId, last) and one entry per hour of day. Days and hours
         are in the station time zone (app.station.time-zone). Conformity is the current value of each record,
         after manual corrections. The picker rows, and the hour entries, each add up to the summary. Each picker
-        row's activities add up to its total. Hours are the hours entered by the Administrateur (spec 014), summed
+        row's activities add up to its total. Hours are the hours entered by the Administrateur or Chef d'équipe (spec 014), summed
         over the period, and only given without a reader. Records with status DOUBLON_PERDU are not crates: they are
         left out of the summary, the picker rows, the activities and the hours, and counted apart in duplicates
-        (spec 015). Administrateur and Opérateur.
+        (spec 015). Administrateur, Chef d'équipe and Opérateur.
       operationId: getRecordStats
       tags: [Record]
       parameters:
@@ -899,8 +899,8 @@ paths:
     get:
       summary: List latest records for a reader
       description: >
-        Last 10 records of the reader. Opérateur or Administrateur session, or the token of this reader (line kiosk);
-        another reader's token gets 403.
+        Last 10 records of the reader. Opérateur, Chef d'équipe or Administrateur session, or the token of this reader
+        (line kiosk); another reader's token gets 403.
       operationId: listLatestRecordsForReader
       tags: [Record]
       security:
@@ -929,12 +929,12 @@ paths:
     patch:
       summary: Update record conformity
       description: >
-        Sets the record's compliance to the given value. Opérateur or Administrateur session (with X-XSRF-TOKEN), or
-        the token of the record's reader (line kiosk, no CSRF header); another reader's token gets 403 and nothing
-        changes. If the value differs from the current one, the change is recorded in the record's compliance history
+        Sets the record's compliance to the given value. Opérateur, Chef d'équipe or Administrateur session (with
+        X-XSRF-TOKEN), or the token of the record's reader (line kiosk, no CSRF header); another reader's token gets
+        403 and nothing changes. If the value differs from the current one, the change is recorded in the record's compliance history
         with the user or the reader as author, and duplicate scans no longer change the record. If it is the current
         value, nothing is written (idempotent). On a record whose status is DOUBLON_PERDU or CHEAT, only an
-        Administrateur session is accepted (403 for an Opérateur or a reader token, nothing changed): the record
+        Administrateur session is accepted (403 for an Opérateur, a Chef d'équipe or a reader token, nothing changed): the record
         becomes CONFORME or NON_CONFORME as asked and a history entry is always written (spec 015).
       operationId: updateRecordConformity
       tags: [Record]
@@ -1762,7 +1762,7 @@ components:
           type: string
         startedBy:
           type: string
-          description: Username of the Administrateur who started the session
+          description: Username of the Administrateur or Chef d'équipe who started the session
         startedAt:
           type: string
           format: date-time
@@ -2115,7 +2115,7 @@ components:
         updatedBy:
           type: string
           nullable: true
-          description: Username of the Administrateur who last changed the hours
+          description: Username of the Administrateur or Chef d'équipe who last changed the hours
 
     SaveWorkDayRequest:
       type: object
@@ -2360,7 +2360,10 @@ components:
 
     Role:
       type: string
-      enum: [ADMINISTRATEUR, OPERATEUR]
+      description: >-
+        ADMINISTRATEUR (Administrateur), CHEF_EQUIPE (Chef d'équipe, spec 019: the Opérateur's rights plus pickers,
+        work hours, activities, tags and packets) or OPERATEUR (Opérateur).
+      enum: [ADMINISTRATEUR, CHEF_EQUIPE, OPERATEUR]
 
     LoginRequest:
       type: object

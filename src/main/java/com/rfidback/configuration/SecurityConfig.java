@@ -57,6 +57,7 @@ public class SecurityConfig {
     private static final String READER_TOKEN_HEADER = "x-api-token";
     private static final String LINE_ACTIVITY_PATH = "/api/lines/*/current-activity";
     private static final String ADMINISTRATEUR = Role.ADMINISTRATEUR.name();
+    private static final String CHEF_EQUIPE = Role.CHEF_EQUIPE.name();
     private static final String OPERATEUR = Role.OPERATEUR.name();
 
     @Value("${app.security.allow-h2-console:false}")
@@ -154,25 +155,35 @@ public class SecurityConfig {
                     if (allowH2Console) {
                         auth.requestMatchers(path(null, "/h2-console/**")).permitAll();
                     }
-                    // Access matrix of spec 008, most specific rules first; anything not listed is denied.
+                    // Access matrix of spec 008, with the Chef d'équipe of spec 019 (Opérateur rights plus pickers,
+                    // work hours, activities, tags and packets), most specific rules first; anything not listed is
+                    // denied.
                     auth.requestMatchers(path(null, "/api/users/**")).hasRole(ADMINISTRATEUR)
-                            .requestMatchers(path(HttpMethod.GET, "/api/pickers")).hasAnyRole(ADMINISTRATEUR, OPERATEUR)
-                            .requestMatchers(path(HttpMethod.GET, "/api/pickers/*")).hasAnyRole(ADMINISTRATEUR, OPERATEUR)
-                            .requestMatchers(path(null, "/api/pickers/**")).hasRole(ADMINISTRATEUR)
-                            .requestMatchers(path(null, "/api/work-hours")).hasRole(ADMINISTRATEUR)
+                            .requestMatchers(path(HttpMethod.GET, "/api/pickers"))
+                            .hasAnyRole(ADMINISTRATEUR, CHEF_EQUIPE, OPERATEUR)
+                            .requestMatchers(path(HttpMethod.GET, "/api/pickers/*"))
+                            .hasAnyRole(ADMINISTRATEUR, CHEF_EQUIPE, OPERATEUR)
+                            .requestMatchers(path(null, "/api/pickers/**")).hasAnyRole(ADMINISTRATEUR, CHEF_EQUIPE)
+                            .requestMatchers(path(null, "/api/work-hours")).hasAnyRole(ADMINISTRATEUR, CHEF_EQUIPE)
                             .requestMatchers(path(null, "/api/scan-settings")).hasRole(ADMINISTRATEUR) // spec 015
-                            .requestMatchers(path(HttpMethod.GET, "/api/readers")).hasAnyRole(ADMINISTRATEUR, OPERATEUR)
+                            .requestMatchers(path(HttpMethod.GET, "/api/readers"))
+                            .hasAnyRole(ADMINISTRATEUR, CHEF_EQUIPE, OPERATEUR)
+                            .requestMatchers(path(HttpMethod.PUT, "/api/readers/*/activities"))
+                            .hasAnyRole(ADMINISTRATEUR, CHEF_EQUIPE) // spec 019: linking activities to lines
                             .requestMatchers(path(null, "/api/readers/**")).hasRole(ADMINISTRATEUR)
-                            .requestMatchers(path(null, "/api/tags/**")).hasRole(ADMINISTRATEUR)
-                            .requestMatchers(path(null, "/api/buckets/**")).hasRole(ADMINISTRATEUR)
+                            .requestMatchers(path(null, "/api/tags/**")).hasAnyRole(ADMINISTRATEUR, CHEF_EQUIPE)
+                            .requestMatchers(path(null, "/api/buckets/**")).hasAnyRole(ADMINISTRATEUR, CHEF_EQUIPE)
                             .requestMatchers(path(HttpMethod.GET, "/api/records/*/conformity-history"))
                             .hasRole(ADMINISTRATEUR) // spec 005, FR-007
                             .requestMatchers(path(HttpMethod.GET, "/api/records/anomalies"))
                             .hasRole(ADMINISTRATEUR) // spec 015, FR-015
-                            .requestMatchers(path(HttpMethod.GET, "/api/activities")).hasAnyRole(ADMINISTRATEUR, OPERATEUR)
-                            .requestMatchers(path(null, "/api/activities/**")).hasRole(ADMINISTRATEUR)
-                            .requestMatchers(path(null, LINE_ACTIVITY_PATH)).hasAnyRole(ADMINISTRATEUR, OPERATEUR)
-                            .requestMatchers(path(null, "/api/records/**")).hasAnyRole(ADMINISTRATEUR, OPERATEUR)
+                            .requestMatchers(path(HttpMethod.GET, "/api/activities"))
+                            .hasAnyRole(ADMINISTRATEUR, CHEF_EQUIPE, OPERATEUR)
+                            .requestMatchers(path(null, "/api/activities/**")).hasAnyRole(ADMINISTRATEUR, CHEF_EQUIPE)
+                            .requestMatchers(path(null, LINE_ACTIVITY_PATH))
+                            .hasAnyRole(ADMINISTRATEUR, CHEF_EQUIPE, OPERATEUR)
+                            .requestMatchers(path(null, "/api/records/**"))
+                            .hasAnyRole(ADMINISTRATEUR, CHEF_EQUIPE, OPERATEUR)
                             .requestMatchers(path(null, "/api/auth/**")).authenticated()
                             .anyRequest().denyAll();
                 })

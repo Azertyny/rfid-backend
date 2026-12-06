@@ -116,6 +116,8 @@ Un Administrateur crée des comptes (identifiant, mot de passe initial, rôle), 
 
 #### Matrice d'accès cible
 
+Étendue par la spec `019` : colonne Chef d'équipe, voir `.specify/specs/019-role-chef-equipe/contracts/access-matrix.md`.
+
 | Route | Anonyme | Opérateur | Administrateur | Source |
 |---|---|---|---|---|
 | `POST /api/auth/login` | ✓ | ✓ | ✓ | FR-001 |

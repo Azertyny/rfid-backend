@@ -27,22 +27,22 @@
                 <a href="index.html" class="btn btn-sm btn-outline-light border-0">
                     <i class="fas fa-chart-line me-1"></i>Dashboard
                 </a>
-                <a href="pickers.html" data-admin-only class="btn btn-sm btn-outline-light border-0">
+                <a href="pickers.html" data-roles="ADMINISTRATEUR CHEF_EQUIPE" class="btn btn-sm btn-outline-light border-0">
                     <i class="fas fa-users me-1"></i>Cueilleurs
                 </a>
-                <a href="work-hours.html" data-admin-only class="btn btn-sm btn-outline-light border-0">
+                <a href="work-hours.html" data-roles="ADMINISTRATEUR CHEF_EQUIPE" class="btn btn-sm btn-outline-light border-0">
                     <i class="fas fa-clock me-1"></i>Heures
                 </a>
                 <a href="readers.html" data-admin-only class="btn btn-sm btn-outline-light border-0">
                     <i class="fas fa-satellite-dish me-1"></i>Lecteurs
                 </a>
-                <a href="activities.html" data-admin-only class="btn btn-sm btn-outline-light border-0">
+                <a href="activities.html" data-roles="ADMINISTRATEUR CHEF_EQUIPE" class="btn btn-sm btn-outline-light border-0">
                     <i class="fas fa-seedling me-1"></i>Activités
                 </a>
-                <a href="tags.html" data-admin-only class="btn btn-sm btn-outline-light border-0">
+                <a href="tags.html" data-roles="ADMINISTRATEUR CHEF_EQUIPE" class="btn btn-sm btn-outline-light border-0">
                     <i class="fas fa-tags me-1"></i>Tags
                 </a>
-                <a href="buckets.html" data-admin-only class="btn btn-sm btn-outline-light border-0">
+                <a href="buckets.html" data-roles="ADMINISTRATEUR CHEF_EQUIPE" class="btn btn-sm btn-outline-light border-0">
                     <i class="fas fa-box me-1"></i>Paquets
                 </a>
                 <a href="users.html" data-admin-only class="btn btn-sm btn-primary">
@@ -62,7 +62,7 @@
         <div class="d-flex justify-content-between align-items-center mb-4">
             <div>
                 <h3 class="fw-bold text-primary mb-0">Utilisateurs</h3>
-                <small class="text-muted">Comptes Administrateur et Opérateur</small>
+                <small class="text-muted">Comptes Administrateur, Chef d'équipe et Opérateur</small>
             </div>
             <button class="btn btn-success shadow-sm" onclick="openCreateModal()">
                 <i class="fas fa-plus me-1"></i> Nouvel utilisateur
@@ -117,6 +117,7 @@
                             <label class="form-label" for="newRole">Rôle</label>
                             <select class="form-select" id="newRole">
                                 <option value="OPERATEUR">Opérateur</option>
+                                <option value="CHEF_EQUIPE">Chef d'équipe</option>
                                 <option value="ADMINISTRATEUR">Administrateur</option>
                             </select>
                         </div>
@@ -135,7 +136,8 @@
     <script src="config.js"></script>
     <script src="auth.js"></script>
     <script>
-        const ROLE_LABELS = { ADMINISTRATEUR: 'Administrateur', OPERATEUR: 'Opérateur' };
+        // Key order is the order of each row's role select, as in the create form (spec 019).
+        const ROLE_LABELS = { OPERATEUR: 'Opérateur', CHEF_EQUIPE: "Chef d'équipe", ADMINISTRATEUR: 'Administrateur' };
         let createModal;
 
         document.addEventListener('DOMContentLoaded', async () => {
