@@ -155,6 +155,22 @@ class RecordServiceTest {
     }
 
     @Test
+    void updateConformity_asChefEquipe_onAnAnomaly_throws403_writesNothing() {
+        SecurityContextHolder.getContext()
+                .setAuthentication(new TestingAuthenticationToken("chef1", null, "ROLE_CHEF_EQUIPE"));
+        RecordEntity record = lockedRecord(false);
+        record.setAnomaly(RecordAnomaly.CHEAT);
+
+        ResponseStatusException error = assertThrows(ResponseStatusException.class,
+                () -> recordService.updateRecordConformity(record.getId(), true));
+
+        assertThat(error.getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
+        assertThat(record.getAnomaly()).isEqualTo(RecordAnomaly.CHEAT);
+        assertThat(record.isCompliant()).isFalse();
+        verify(recordConformityChangeRepository, never()).save(any());
+    }
+
+    @Test
     void updateConformity_asReader_onAnAnomaly_throws403_writesNothing() {
         ReaderEntity lineOne = reader("L1");
         actAsReader(lineOne);

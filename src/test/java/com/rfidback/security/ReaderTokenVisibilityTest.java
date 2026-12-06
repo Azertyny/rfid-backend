@@ -50,6 +50,15 @@ class ReaderTokenVisibilityTest {
     }
 
     @Test
+    void chefEquipe_seesReadersWithoutTokens() throws Exception {
+        mockMvc.perform(get("/api/readers").with(user("chef").roles("CHEF_EQUIPE")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.readers[?(@.uid == 'Reader visibility test')]").exists())
+                .andExpect(content().string(not(containsString(readerToken))))
+                .andExpect(content().string(not(containsString("\"apitoken\""))));
+    }
+
+    @Test
     void administrator_seesReaderTokens() throws Exception {
         mockMvc.perform(get("/api/readers").with(user("admin").roles("ADMINISTRATEUR")))
                 .andExpect(status().isOk())

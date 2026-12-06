@@ -58,6 +58,16 @@ class UserServiceTest {
     }
 
     @Test
+    void createUser_storesTheChefEquipeRole() {
+        userService.createUser(new CreateUser("chef1", "chef-equipe-password",
+                com.rfidback.generated.model.Role.CHEF_EQUIPE));
+
+        ArgumentCaptor<UserEntity> captor = ArgumentCaptor.forClass(UserEntity.class);
+        verify(userRepository).saveAndFlush(captor.capture());
+        assertEquals(Role.CHEF_EQUIPE, captor.getValue().getRole());
+    }
+
+    @Test
     void disablingLastEnabledAdministrator_isRefused() {
         UserEntity admin = existingUser("admin", Role.ADMINISTRATEUR, true);
         when(userRepository.countByRoleAndEnabledTrue(Role.ADMINISTRATEUR)).thenReturn(1L);
@@ -74,6 +84,16 @@ class UserServiceTest {
 
         assertThrows(LastAdministratorException.class, () -> userService.updateUser(admin.getId(),
                 new UpdateUser().role(com.rfidback.generated.model.Role.OPERATEUR)));
+    }
+
+    @Test
+    void demotingLastEnabledAdministratorToChefEquipe_isRefused() {
+        UserEntity admin = existingUser("admin", Role.ADMINISTRATEUR, true);
+        when(userRepository.countByRoleAndEnabledTrue(Role.ADMINISTRATEUR)).thenReturn(1L);
+
+        assertThrows(LastAdministratorException.class, () -> userService.updateUser(admin.getId(),
+                new UpdateUser().role(com.rfidback.generated.model.Role.CHEF_EQUIPE)));
+        verify(userRepository, never()).save(any());
     }
 
     @Test

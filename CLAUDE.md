@@ -14,10 +14,10 @@ RFID Back — a Spring Boot 3.5.7 (Java 21) backend for tracking fruit-harvest l
 - **Record** — a scan event linking tag/bucket/picker, with a status (spec 015): Conforme / Non conforme (the
   `conformity` flag, revisable later) or, set only by the scan, Doublon / perdu or Cheat (`record.anomaly`, always
   with `conformity = false`); only an Administrateur lifts an anomaly
-- **Activity** (activité) — product type a production line runs; the Administrateur associates activities with lines,
-  the line's kiosk chooses the current one, and each record carries the one current at scan time (spec 012)
-- **Work hours** (heures de travail) — hours a picker worked on a station day, entered by the Administrateur on
-  `front/work-hours.html` (`GET/PUT /api/work-hours`, spec 014)
+- **Activity** (activité) — product type a production line runs; the Administrateur or the Chef d'équipe associates
+  activities with lines, the line's kiosk chooses the current one, and each record carries the one current at scan time (spec 012)
+- **Work hours** (heures de travail) — hours a picker worked on a station day, entered by the Administrateur or the
+  Chef d'équipe on `front/work-hours.html` (`GET/PUT /api/work-hours`, spec 014)
 
 ## Commands
 
@@ -77,11 +77,14 @@ Standard layered structure under `src/main/java/com/rfidback/`:
   `RecordService` and `LineActivityService` limit them to the token's own reader and credit conformity and activity
   changes to the reader (`record_conformity_change.author_reader_id`, `line_activity_change.author_reader_id`).
   On a Doublon / perdu or Cheat record the PATCH is Administrateur only: `RecordService` answers `403` to the kiosk
-  and to an Opérateur, a check that depends on the record, not on the route (spec 015, FR-010).
+  and to an Opérateur or a Chef d'équipe, a check that depends on the record, not on the route (spec 015, FR-010).
 - **Human users** (`@Order(3)`, everything else): server-side session opened by `POST /api/auth/login`
-  (`AuthService`), with two roles `ADMINISTRATEUR` / `OPERATEUR` (`entity/Role`, users in table `app_user`). The
-  route × role matrix lives in this chain's `authorizeHttpRequests` (spec `.specify/specs/008-*/spec.md`); unlisted
-  routes are denied. Writes need CSRF: the `XSRF-TOKEN` cookie echoed as the `X-XSRF-TOKEN` header, which
+  (`AuthService`), with three roles `ADMINISTRATEUR` / `CHEF_EQUIPE` / `OPERATEUR` (`entity/Role`, users in table
+  `app_user`). The Chef d'équipe (spec 019) has the Opérateur's rights plus pickers, work hours, activities and their
+  lines, tags and packets; never users, readers, scan settings, anomalies or conformity history. The route × role
+  matrix lives in this chain's `authorizeHttpRequests` (spec `.specify/specs/008-*/spec.md`, Chef d'équipe column in
+  `.specify/specs/019-*/contracts/access-matrix.md`); unlisted routes are denied. In `front/`, a link carries
+  `data-admin-only` or `data-roles="…"` (`auth.js` removes it for other roles; cosmetic, the API enforces access). Writes need CSRF: the `XSRF-TOKEN` cookie echoed as the `X-XSRF-TOKEN` header, which
   `front/auth.js` (`apiFetch`) does for every page.
 
 The first Administrateur is created at startup from `APP_BOOTSTRAP_ADMIN_USERNAME` / `APP_BOOTSTRAP_ADMIN_PASSWORD`
@@ -93,8 +96,10 @@ a user, changing their role or resetting their password expires their open sessi
 H2 by default (dev), file-based at `./data/rfidbackdb.mv.db`; production (`prod` profile) uses PostgreSQL, dumped daily
 and before every deployment to external storage (`deploy/vps/backup.sh`). `spring.jpa.hibernate.ddl-auto: update` — there is no migration tool (Flyway/Liquibase) yet, so schema
 changes happen by editing entities and letting Hibernate update the schema at boot. `ddl-auto` never relaxes an existing
-constraint: the one such change so far (`author_id` nullable, spec 008 kiosk) is run at startup by
-`configuration/ConformityAuthorSchemaUpgrade`. Readers are never physically deleted: `DELETE /api/readers/{id}` (a disabled reader only) sets `reader.deleted_at`,
+constraint nor widens an enum column: such changes run at startup, idempotently: `author_id` nullable (spec 008
+kiosk) in `configuration/ConformityAuthorSchemaUpgrade`, and `app_user.role` rebuilt from every `Role` value (native
+`ENUM` on H2, `app_user_role_check` on PostgreSQL, spec 019) in `configuration/RoleColumnSchemaUpgrade`. A new value
+in another enum column (`reader.mode`, `record.anomaly`, …) needs the same. Readers are never physically deleted: `DELETE /api/readers/{id}` (a disabled reader only) sets `reader.deleted_at`,
 which hides the reader from every list and line but keeps its uid taken and its records (spec 002, FR-008).
 A production scan takes the tag out of its bucket: `tag.counted_record_id` points at the record that counted it, and
 registering the tag into a bucket again clears it. `TagService.registerScan` applies five rules in order (spec 015,
