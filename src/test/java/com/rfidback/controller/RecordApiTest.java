@@ -102,6 +102,7 @@ class RecordApiTest {
         reader = readerRepository.save(ReaderEntity.builder().name(READER_NAME).build());
         userRepository.save(appUser("record-admin", Role.ADMINISTRATEUR));
         userRepository.save(appUser("record-op", Role.OPERATEUR));
+        userRepository.save(appUser("record-chef", Role.CHEF_EQUIPE));
     }
 
     // --- last 10 records of a reader (US1, SC-001) ---
@@ -163,6 +164,18 @@ class RecordApiTest {
         assertThat(changes.get(0).isPreviousCompliant()).isTrue();
         assertThat(changes.get(0).isNewCompliant()).isFalse();
         assertThat(changes.get(0).getAuthor().getUsername()).isEqualTo("record-op");
+    }
+
+    @Test
+    void patchConformity_asChefEquipe_returns204_andRecordsChange() throws Exception {
+        RecordEntity record = saveRecord("PATCH-CHEF", true);
+
+        patchConformity(record, false, asChefEquipe()).andExpect(status().isNoContent());
+
+        assertThat(recordRepository.findById(record.getId()).orElseThrow().isCompliant()).isFalse();
+        List<RecordConformityChangeEntity> changes = changesOf(record);
+        assertThat(changes).hasSize(1);
+        assertThat(changes.get(0).getAuthor().getUsername()).isEqualTo("record-chef");
     }
 
     @Test
@@ -277,6 +290,14 @@ class RecordApiTest {
     }
 
     @Test
+    void history_asChefEquipe_returns403() throws Exception {
+        RecordEntity record = saveRecord("HIST-4", true);
+
+        mockMvc.perform(get("/api/records/{recordId}/conformity-history", record.getId()).with(asChefEquipe()))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
     void history_asOperator_returns403() throws Exception {
         RecordEntity record = saveRecord("HIST-3", true);
 
@@ -334,6 +355,18 @@ class RecordApiTest {
         assertThat(unchanged.getAnomaly()).isEqualTo(RecordAnomaly.DOUBLON_PERDU);
         assertThat(unchanged.isCompliant()).isFalse();
         assertThat(changesOf(doublon)).isEmpty();
+    }
+
+    @Test
+    void patch_asChefEquipe_onACheat_returns403AndChangesNothing() throws Exception {
+        RecordEntity cheat = saveAnomaly("LIFT-CHEAT-CHEF", RecordAnomaly.CHEAT);
+
+        patchConformity(cheat, true, asChefEquipe()).andExpect(status().isForbidden());
+
+        RecordEntity unchanged = recordRepository.findById(cheat.getId()).orElseThrow();
+        assertThat(unchanged.getAnomaly()).isEqualTo(RecordAnomaly.CHEAT);
+        assertThat(unchanged.isCompliant()).isFalse();
+        assertThat(changesOf(cheat)).isEmpty();
     }
 
     @Test
@@ -460,5 +493,9 @@ class RecordApiTest {
 
     private static RequestPostProcessor asOperator() {
         return user("record-op").roles("OPERATEUR");
+    }
+
+    private static RequestPostProcessor asChefEquipe() {
+        return user("record-chef").roles("CHEF_EQUIPE");
     }
 }

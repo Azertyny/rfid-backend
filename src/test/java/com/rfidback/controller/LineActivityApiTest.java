@@ -91,6 +91,7 @@ class LineActivityApiTest {
     void setUp() {
         userRepository.save(appUser("line-admin", Role.ADMINISTRATEUR));
         userRepository.save(appUser("line-op", Role.OPERATEUR));
+        userRepository.save(appUser("line-chef", Role.CHEF_EQUIPE));
         lineOne = readerRepository.save(ReaderEntity.builder().name("Line-L1-" + UUID.randomUUID()).build());
         lineTwo = readerRepository.save(ReaderEntity.builder().name("Line-L2-" + UUID.randomUUID()).build());
         // Sorted by name, fraise comes before framboise; cerise is only on L2.
@@ -168,6 +169,22 @@ class LineActivityApiTest {
         assertThat(changes).hasSize(1);
         assertThat(changes.get(0).getAuthorType()).isEqualTo(ActivityChangeAuthorType.USER);
         assertThat(changes.get(0).getAuthorUser().getUsername()).isEqualTo("line-op");
+    }
+
+    @Test
+    void chefEquipe_choosesOnAnyLine_creditedToTheUser() throws Exception {
+        activity("Line prune", lineTwo);
+
+        mockMvc.perform(put(path(lineTwo)).with(asChefEquipe()).with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"activityId\":\"" + cerise.getId() + "\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.currentActivity.name").value("Line cerise"));
+
+        List<LineActivityChangeEntity> changes = changesOf(lineTwo);
+        assertThat(changes).hasSize(1);
+        assertThat(changes.get(0).getAuthorType()).isEqualTo(ActivityChangeAuthorType.USER);
+        assertThat(changes.get(0).getAuthorUser().getUsername()).isEqualTo("line-chef");
     }
 
     @Test
@@ -361,5 +378,9 @@ class LineActivityApiTest {
 
     private static RequestPostProcessor asOperator() {
         return user("line-op").roles("OPERATEUR");
+    }
+
+    private static RequestPostProcessor asChefEquipe() {
+        return user("line-chef").roles("CHEF_EQUIPE");
     }
 }

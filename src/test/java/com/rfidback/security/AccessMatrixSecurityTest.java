@@ -37,7 +37,7 @@ import com.rfidback.repository.ReaderRepository;
 @ActiveProfiles("test")
 class AccessMatrixSecurityTest {
 
-    enum Profile { ANONYMOUS, OPERATEUR, ADMINISTRATEUR }
+    enum Profile { ANONYMOUS, OPERATEUR, CHEF_EQUIPE, ADMINISTRATEUR }
 
     record Route(HttpMethod method, String path, String body, Set<Profile> allowed) {
         @Override
@@ -47,8 +47,12 @@ class AccessMatrixSecurityTest {
     }
 
     private static final String ID = "00000000-0000-0000-0000-000000000001";
+    // Administrateur only: the Chef d'équipe is refused too (spec 019, FR-005).
     private static final Set<Profile> ADMIN_ONLY = EnumSet.of(Profile.ADMINISTRATEUR);
-    private static final Set<Profile> LOGGED_IN = EnumSet.of(Profile.OPERATEUR, Profile.ADMINISTRATEUR);
+    private static final Set<Profile> LOGGED_IN =
+            EnumSet.of(Profile.OPERATEUR, Profile.CHEF_EQUIPE, Profile.ADMINISTRATEUR);
+    // The five pages the Chef d'équipe manages like the Administrateur (spec 019, FR-004).
+    private static final Set<Profile> ADMIN_AND_CHEF = EnumSet.of(Profile.CHEF_EQUIPE, Profile.ADMINISTRATEUR);
     private static final Set<Profile> EVERYONE = EnumSet.allOf(Profile.class);
 
     private static final String PICKER_BODY = "{\"lastname\":\"Matrix\",\"firstname\":\"Test\"}";
@@ -71,13 +75,13 @@ class AccessMatrixSecurityTest {
         return List.of(
                 new Route(HttpMethod.GET, "/api/pickers", null, LOGGED_IN),
                 new Route(HttpMethod.GET, "/api/pickers/" + ID, null, LOGGED_IN),
-                new Route(HttpMethod.POST, "/api/pickers", PICKER_BODY, ADMIN_ONLY),
-                new Route(HttpMethod.PUT, "/api/pickers/" + ID, PICKER_BODY, ADMIN_ONLY),
-                new Route(HttpMethod.DELETE, "/api/pickers/" + ID, null, ADMIN_ONLY),
-                new Route(HttpMethod.GET, "/api/work-hours?day=2020-01-01", null, ADMIN_ONLY),
+                new Route(HttpMethod.POST, "/api/pickers", PICKER_BODY, ADMIN_AND_CHEF),
+                new Route(HttpMethod.PUT, "/api/pickers/" + ID, PICKER_BODY, ADMIN_AND_CHEF),
+                new Route(HttpMethod.DELETE, "/api/pickers/" + ID, null, ADMIN_AND_CHEF),
+                new Route(HttpMethod.GET, "/api/work-hours?day=2020-01-01", null, ADMIN_AND_CHEF),
                 new Route(HttpMethod.PUT, "/api/work-hours",
                         "{\"day\":\"2020-01-01\",\"entries\":[{\"pickerId\":\"" + ID + "\",\"hours\":8}]}",
-                        ADMIN_ONLY),
+                        ADMIN_AND_CHEF),
                 new Route(HttpMethod.GET, "/api/scan-settings", null, ADMIN_ONLY),
                 new Route(HttpMethod.PUT, "/api/scan-settings", "{\"rereadWindowMinutes\":30,\"cheatWindowSeconds\":2}",
                         ADMIN_ONLY),
@@ -87,28 +91,29 @@ class AccessMatrixSecurityTest {
                 new Route(HttpMethod.PATCH, "/api/readers/" + ID, "{\"active\":true}", ADMIN_ONLY),
                 new Route(HttpMethod.POST, "/api/readers/" + ID + "/token", null, ADMIN_ONLY),
                 new Route(HttpMethod.DELETE, "/api/readers/" + ID, null, ADMIN_ONLY),
-                new Route(HttpMethod.PUT, "/api/readers/" + ID + "/activities", "{\"activityIds\":[]}", ADMIN_ONLY),
+                new Route(HttpMethod.PUT, "/api/readers/" + ID + "/activities", "{\"activityIds\":[]}",
+                        ADMIN_AND_CHEF),
                 new Route(HttpMethod.GET, "/api/activities", null, LOGGED_IN),
                 new Route(HttpMethod.POST, "/api/activities",
-                        "{\"name\":\"Matrix activity " + UUID.randomUUID() + "\"}", ADMIN_ONLY),
-                new Route(HttpMethod.PATCH, "/api/activities/" + ID, "{\"active\":true}", ADMIN_ONLY),
-                new Route(HttpMethod.DELETE, "/api/activities/" + ID, null, ADMIN_ONLY),
+                        "{\"name\":\"Matrix activity " + UUID.randomUUID() + "\"}", ADMIN_AND_CHEF),
+                new Route(HttpMethod.PATCH, "/api/activities/" + ID, "{\"active\":true}", ADMIN_AND_CHEF),
+                new Route(HttpMethod.DELETE, "/api/activities/" + ID, null, ADMIN_AND_CHEF),
                 new Route(HttpMethod.GET, "/api/lines/unknown-reader/current-activity", null, LOGGED_IN),
                 new Route(HttpMethod.PUT, "/api/lines/unknown-reader/current-activity", "{\"activityId\":null}",
                         LOGGED_IN),
-                new Route(HttpMethod.POST, "/api/tags/buckets/9999", "{\"uids\":[\"MATRIX-TAG\"]}", ADMIN_ONLY),
+                new Route(HttpMethod.POST, "/api/tags/buckets/9999", "{\"uids\":[\"MATRIX-TAG\"]}", ADMIN_AND_CHEF),
                 new Route(HttpMethod.POST, "/api/tags/registration-sessions", "{\"readerId\":\"" + ID + "\"}",
-                        ADMIN_ONLY),
-                new Route(HttpMethod.GET, "/api/tags/registration-sessions/" + ID, null, ADMIN_ONLY),
-                new Route(HttpMethod.DELETE, "/api/tags/registration-sessions/" + ID, null, ADMIN_ONLY),
+                        ADMIN_AND_CHEF),
+                new Route(HttpMethod.GET, "/api/tags/registration-sessions/" + ID, null, ADMIN_AND_CHEF),
+                new Route(HttpMethod.DELETE, "/api/tags/registration-sessions/" + ID, null, ADMIN_AND_CHEF),
                 new Route(HttpMethod.POST, "/api/tags/registration-sessions/" + ID + "/save",
-                        "{\"bucketNumber\":1}", ADMIN_ONLY),
-                new Route(HttpMethod.GET, "/api/buckets", null, ADMIN_ONLY),
-                new Route(HttpMethod.GET, "/api/buckets/" + ID, null, ADMIN_ONLY),
+                        "{\"bucketNumber\":1}", ADMIN_AND_CHEF),
+                new Route(HttpMethod.GET, "/api/buckets", null, ADMIN_AND_CHEF),
+                new Route(HttpMethod.GET, "/api/buckets/" + ID, null, ADMIN_AND_CHEF),
                 new Route(HttpMethod.PUT, "/api/buckets/" + ID + "/picker", "{\"pickerId\":\"" + ID + "\"}",
-                        ADMIN_ONLY),
-                new Route(HttpMethod.DELETE, "/api/buckets/" + ID + "/picker", null, ADMIN_ONLY),
-                new Route(HttpMethod.DELETE, "/api/buckets/" + ID, null, ADMIN_ONLY),
+                        ADMIN_AND_CHEF),
+                new Route(HttpMethod.DELETE, "/api/buckets/" + ID + "/picker", null, ADMIN_AND_CHEF),
+                new Route(HttpMethod.DELETE, "/api/buckets/" + ID, null, ADMIN_AND_CHEF),
                 new Route(HttpMethod.GET, "/api/records/stats", null, LOGGED_IN),
                 new Route(HttpMethod.GET, "/api/records/readers/unknown-reader", null, LOGGED_IN),
                 new Route(HttpMethod.PATCH, "/api/records/" + ID + "/conformity", "{\"isCompliant\":true}",

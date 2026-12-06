@@ -69,6 +69,20 @@ class UserManagementSecurityTest {
     }
 
     @Test
+    void createChefEquipe_canLogIn_andMeAnswersTheRole() throws Exception {
+        createUser("chef1", "chef-equipe-password", "CHEF_EQUIPE")
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.role").value("CHEF_EQUIPE"));
+
+        MockHttpSession chefSession = login("chef1", "chef-equipe-password");
+
+        mockMvc.perform(get("/api/auth/me").session(chefSession))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.username").value("chef1"))
+                .andExpect(jsonPath("$.role").value("CHEF_EQUIPE"));
+    }
+
+    @Test
     void createUser_withExistingUsernameInAnotherCase_returns409() throws Exception {
         createUser("OP1", "another-password", "OPERATEUR").andExpect(status().isConflict());
     }
@@ -121,6 +135,17 @@ class UserManagementSecurityTest {
     }
 
     @Test
+    void changingRoleToChefEquipe_closesTheirSessions() throws Exception {
+        MockHttpSession operatorSession = login("op1", OPERATOR_PASSWORD);
+
+        updateUser(operatorId, "{\"role\":\"CHEF_EQUIPE\"}")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.role").value("CHEF_EQUIPE"));
+
+        mockMvc.perform(get("/api/auth/me").session(operatorSession)).andExpect(status().isUnauthorized());
+    }
+
+    @Test
     void changingOwnRole_closesOwnSession() throws Exception {
         updateUser(operatorId, "{\"role\":\"ADMINISTRATEUR\"}").andExpect(status().isOk());
 
@@ -147,6 +172,7 @@ class UserManagementSecurityTest {
     void lastEnabledAdministrator_cannotBeDisabledOrDemoted() throws Exception {
         updateUser(adminId, "{\"enabled\":false}").andExpect(status().isConflict());
         updateUser(adminId, "{\"role\":\"OPERATEUR\"}").andExpect(status().isConflict());
+        updateUser(adminId, "{\"role\":\"CHEF_EQUIPE\"}").andExpect(status().isConflict());
     }
 
     private ResultActions createUser(String username, String password, String role) throws Exception {

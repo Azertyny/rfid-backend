@@ -530,7 +530,7 @@
                 selectReader({ uid: kioskReader() });
                 return;
             }
-            const user = await requireRole('ADMINISTRATEUR', 'OPERATEUR');
+            const user = await requireRole('ADMINISTRATEUR', 'CHEF_EQUIPE', 'OPERATEUR');
             canLiftAnomalies = user.role === 'ADMINISTRATEUR';
             loadReaders();
         };
