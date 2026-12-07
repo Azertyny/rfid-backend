@@ -78,6 +78,8 @@ Standard layered structure under `src/main/java/com/rfidback/`:
   changes to the reader (`record_conformity_change.author_reader_id`, `line_activity_change.author_reader_id`).
   On a Doublon / perdu or Cheat record the PATCH is Administrateur only: `RecordService` answers `403` to the kiosk
   and to an Opérateur or a Chef d'équipe, a check that depends on the record, not on the route (spec 015, FR-010).
+  The page shows the line's 3 latest records in order of passage, one element kept per record id; colour means
+  status only, and a tap acts on the touched card without ever pausing the screen (spec 020).
 - **Human users** (`@Order(3)`, everything else): server-side session opened by `POST /api/auth/login`
   (`AuthService`), with three roles `ADMINISTRATEUR` / `CHEF_EQUIPE` / `OPERATEUR` (`entity/Role`, users in table
   `app_user`). The Chef d'équipe (spec 019) has the Opérateur's rights plus pickers, work hours, activities and their

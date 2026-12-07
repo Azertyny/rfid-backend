@@ -49,29 +49,48 @@
         .value { font-size: 2rem; font-weight: 700; }
         
         /* Convoyeur */
-        #conveyor-belt { flex-grow: 1; position: relative; background: #050505; display: flex; align-items: center; padding-left: 180px; overflow: hidden; }
+        #conveyor-belt { flex-grow: 1; position: relative; background: #050505; overflow: hidden; }
         .rail-guide { position: absolute; top: 50%; left: 0; width: 100%; height: 4px; background: #333; transform: translateY(-50%); z-index: 0; }
-        
+
         /* Scanner */
         .scanner-zone { position: absolute; left: 0; top: 0; bottom: 0; width: 150px; background: #1a1a1a; border-right: 4px solid #444; z-index: 5; display: flex; align-items: center; justify-content: center; }
         .scanner-icon { font-size: 3rem; color: #555; writing-mode: vertical-rl; font-weight: bold; letter-spacing: 10px; }
 
-        /* Caisses */
-        #track-area { display: flex; gap: 20px; z-index: 2; padding: 20px; width: 100%; }
-        
-        .box-container { height: 60vh; width: 280px; min-width: 280px; cursor: pointer; transition: all 0.3s; }
-        .box-card { width: 100%; height: 100%; background: #000; border: 6px solid #fff; border-radius: 12px; display: flex; flex-direction: column; justify-content: center; align-items: center; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
-        
+        /* Caisses : les 3 dernières, la plus récente contre la zone SCAN (spec 020).
+           L'ordre se lit à la place, à la taille, à la luminosité et au libellé de rang ;
+           la couleur ne dit que le statut (FR-003b). */
+        #track-area { position: absolute; left: 170px; right: 20px; top: 20px; bottom: 20px; z-index: 2; }
+
+        .box-container {
+            position: absolute; top: 0; left: 0; width: 38%; height: 100%;
+            cursor: pointer; touch-action: none; transform-origin: 0 50%;
+            transition: transform 300ms ease, filter 300ms ease, opacity 300ms ease;
+        }
+        /* translateX en % de la largeur de la carte (38 % de la piste) : 0–38 %, 40–70 %, 72–97 % de la piste. */
+        .box-container.slot-0 { transform: translateX(0) scale(1); }
+        .box-container.slot-1 { transform: translateX(105%) scale(0.8); filter: brightness(0.85); }
+        .box-container.slot-2 { transform: translateX(190%) scale(0.65); filter: brightness(0.7); }
+        .box-container.entering { transform: translateX(-25%) scale(0.9); opacity: 0; }
+        .box-container.leaving { transform: translateX(250%) scale(0.5); opacity: 0; pointer-events: none; }
+
+        .box-card { width: 100%; height: 100%; background: #000; color: #fff; border: 6px solid #fff; border-radius: 12px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 12px; padding: 16px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+
+        /* Nouvelle caisse : contour blanc qui pulse 2 s, sans toucher au fond (FR-006). */
+        /* On the container, which is never rebuilt: a status change during the pulse (a Cheat) does not restart it. */
+        .box-container.is-new { animation: new-pulse 1s ease-out 2; border-radius: 12px; }
+        @keyframes new-pulse {
+            0%   { outline: 14px solid rgba(255,255,255,0.95); outline-offset: 8px; }
+            100% { outline: 14px solid rgba(255,255,255,0); outline-offset: 24px; }
+        }
+
         /* Contenu Caisse */
-        .main-text { font-size: 1.8rem; font-weight: 800; text-align: center; word-break: break-all; padding: 0 10px; }
-        .sub-text { font-size: 0.9rem; color: #666; font-family: monospace; margin: 10px 0; }
-        .timestamp { font-size: 1.5rem; color: #aaa; font-family: monospace; }
-        .status-icon { font-size: 4rem; margin-bottom: 20px; }
+        .rank-label { font-size: 2rem; font-weight: 800; text-transform: uppercase; letter-spacing: 2px; color: #bbb; }
+        .status-icon { font-size: 4.5rem; line-height: 1; }
+        .timestamp { font-size: 2rem; color: #aaa; font-family: monospace; }
 
         /* États */
-        .defect .box-card { background: #FFD700; border-color: #FFD700; box-shadow: 0 0 40px rgba(255,215,0,0.4); }
-        .defect .main-text { color: #000; }
-        .defect .sub-text, .defect .timestamp { color: #333; }
+        .defect .box-card { background: #FFD700; border-color: #FFD700; color: #111; box-shadow: 0 0 40px rgba(255,215,0,0.4); }
+        .defect .timestamp, .defect .rank-label { color: #333; }
 
         /* Activité de la ligne (spec 012) */
         .activity-col { display: flex; flex-direction: column; align-items: center; gap: 6px; }
@@ -92,19 +111,20 @@
         .activity-option:active { transform: scale(0.95); background: #333; }
         #activity-cancel { margin-top: 30px; background: none; border: 2px solid #555; color: #aaa; border-radius: 10px; font-size: 1.4rem; padding: 14px 40px; cursor: pointer; }
         #activity-error { color: #ff4d4d; font-size: 1.3rem; min-height: 1.6rem; margin-top: 20px; }
-        .record-activity { font-size: 1.1rem; color: #ddd; margin-top: 12px; text-align: center; padding: 0 10px; }
+        .record-activity { font-size: 1.4rem; color: #ddd; text-align: center; padding: 0 10px; }
         .record-activity.none { color: #777; font-style: italic; }
         .defect .record-activity { color: #333; }
 
-        /* Statuts posés par le système (spec 015) : pas de bascule, sauf pour un Administrateur */
-        .status-label { font-size: 1.3rem; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; margin-top: 10px; text-align: center; }
+        /* Libellé du statut sur chaque carte (spec 020, FR-007) ; Doublon / perdu et Cheat sont posés par le système
+           (spec 015) : pas de bascule, sauf pour un Administrateur */
+        .status-label { font-size: 2.6rem; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; line-height: 1.1; text-align: center; }
         .box-container.anomaly { cursor: default; }
         .doublon .box-card { background: #1e3a8a; border-color: #60a5fa; box-shadow: 0 0 40px rgba(96,165,250,0.4); }
-        .doublon .timestamp, .doublon .record-activity { color: #dbeafe; }
+        .doublon .timestamp, .doublon .record-activity, .doublon .rank-label { color: #dbeafe; }
         .cheat .box-card { background: #7f1d1d; border-color: #f87171; box-shadow: 0 0 40px rgba(248,113,113,0.5); }
-        .cheat .timestamp, .cheat .record-activity { color: #fee2e2; }
-        .lift-actions { display: flex; gap: 10px; margin-top: 16px; }
-        .lift-actions button { background: #fff; color: #111; border: none; border-radius: 8px; font-size: 1rem; font-weight: 700; padding: 10px 14px; cursor: pointer; }
+        .cheat .timestamp, .cheat .record-activity, .cheat .rank-label { color: #fee2e2; }
+        .lift-actions { display: flex; gap: 10px; margin-top: 8px; }
+        .lift-actions button { background: #fff; color: #111; border: none; border-radius: 8px; font-size: 1.2rem; font-weight: 700; padding: 12px 16px; cursor: pointer; }
         .lift-actions button:active { transform: scale(0.95); }
 
         /* Indicateurs */
@@ -178,7 +198,19 @@
         let CURRENT_READER = {
             uid: null
         };
-        let currentRecordsHash = "";
+        // Line screen (spec 020): the 3 latest records, one DOM element kept per record id.
+        const VISIBLE_RECORDS = 3;
+        const RANK_LABELS = ['Dernière', 'Avant-dernière', 'Précédente'];
+        const TAP_MAX_MOVE_PX = 20;
+        const cards = new Map();            // record id -> { el, record, slot, signature }
+        const togglesInFlight = new Map();  // record id -> PATCH requests not answered yet
+        const toggleSettledAt = new Map();  // record id -> time its last PATCH answered
+        const toggleChains = new Map();     // record id -> last PATCH queued: PATCHes of one record are sent one by one
+        const TOGGLE_ERROR_DISPLAY_MS = 4000;
+        let toggleErrorUntil = 0;           // a refused toggle stays on the status line until then
+        let pollSequence = 0;
+        let lastRenderedSequence = 0;
+        let firstRender = true;
         // An Administrateur session may lift a Doublon / perdu or Cheat; never the kiosk (spec 015, FR-010).
         let canLiftAnomalies = false;
         const STATUSES = {
@@ -280,6 +312,9 @@
                 return;
             }
 
+            // Started before the request: a response to a poll sent before a toggle answered is older than that toggle.
+            const requestedAt = Date.now();
+            const sequence = ++pollSequence;
             try {
                 // GET /records/readers/{readerId}
                 // Attention: le readerId dans l'URL est bien l'UID du lecteur
@@ -295,8 +330,13 @@
                 // Indicateurs Vie
                 updateSystemStatus(true);
                 
+                // Polls overlap (every 500 ms, plus one after each toggle): an answer to an older poll arriving after a
+                // newer one is dropped, so cards never slide back nor re-enter (spec 020, FR-002, FR-006).
+                if (sequence < lastRenderedSequence) return;
+                lastRenderedSequence = sequence;
+
                 // Rendu
-                if (data.records) renderBoxes(data.records);
+                if (data.records) renderBoxes(data.records, requestedAt);
 
             } catch (error) {
                 console.error(error);
@@ -304,74 +344,168 @@
             }
         }
 
-        function renderBoxes(records) {
-            const newHash = JSON.stringify(records);
-            if (newHash === currentRecordsHash) return;
-            currentRecordsHash = newHash;
+        function statusKeyOf(record) {
+            return record.status || (record.isCompliant ? 'CONFORME' : 'NON_CONFORME');
+        }
 
+        function isAnomalyStatus(statusKey) {
+            return statusKey === 'DOUBLON_PERDU' || statusKey === 'CHEAT';
+        }
+
+        // Fields shown on a card: the card is redrawn only when one of them changes (FR-008).
+        function cardSignature(record) {
+            return [statusKeyOf(record), record.isCompliant, record.activityName || '', record.creationDate].join('|');
+        }
+
+        // Keyed update (spec 020, research R3): cards are created, updated in place, moved or removed by record id,
+        // never rebuilt all at once, so a card can slide and a tap stays on its own record.
+        function renderBoxes(records, requestedAt = Date.now()) {
             const area = document.getElementById('track-area');
-            area.innerHTML = ''; 
+            const visible = records.slice(0, VISIBLE_RECORDS);
+            const visibleIds = new Set(visible.map(record => record.id));
 
-            records.slice(0, 5).forEach(record => {
-                const el = document.createElement('div');
-                const statusKey = record.status || (record.isCompliant ? 'CONFORME' : 'NON_CONFORME');
-                const status = STATUSES[statusKey] || STATUSES.NON_CONFORME;
-                const isAnomaly = statusKey === 'DOUBLON_PERDU' || statusKey === 'CHEAT';
-                el.className = `box-container ${status.cls}`;
-                
-                const timeStr = new Date(record.creationDate).toLocaleTimeString('fr-FR');
-                const title = record.tagUid || "TAG ???";
-                // Affichage propre du pickerId s'il existe
-                const subtitle = record.pickerId ? `Cueilleur : ...${record.pickerId.slice(-4)}` : "Non assigné";
-
-                const activity = record.activityName
-                    ? `<div class="record-activity">${escapeHtml(record.activityName)}</div>`
-                    : '<div class="record-activity none">Sans activité</div>';
-
-                const liftActions = isAnomaly && canLiftAnomalies
-                    ? `<div class="lift-actions">
-                           <button type="button" data-compliant="true">Conforme</button>
-                           <button type="button" data-compliant="false">Non conforme</button>
-                       </div>`
-                    : '';
-
-                el.innerHTML = `
-                    <div class="box-card">
-                        <div class="status-icon">${status.icon}</div>
-                        <div class="timestamp">${timeStr}</div>
-                        ${activity}
-                        ${isAnomaly ? `<div class="status-label">${status.label}</div>` : ''}
-                        ${liftActions}
-                    </div>
-                `;
-
-                if (isAnomaly) {
-                    // Set by the scan: only an Administrateur lifts it, with an explicit choice (spec 015, FR-010).
-                    el.querySelectorAll('.lift-actions button').forEach(button => button.addEventListener('click',
-                        event => {
-                            event.stopPropagation();
-                            setCompliance(record, button.dataset.compliant === 'true');
-                        }));
-                } else {
-                    // Interaction PATCH
-                    el.addEventListener('click', () => toggleCompliance(record, el));
-                }
-                area.appendChild(el);
+            cards.forEach((card, id) => {
+                if (visibleIds.has(id)) return;
+                cards.delete(id);
+                toggleSettledAt.delete(id);
+                removeCard(card.el);
             });
+
+            visible.forEach((record, slot) => {
+                let card = cards.get(record.id);
+                if (!card) {
+                    card = { el: createCard(record.id), record, slot, signature: null };
+                    cards.set(record.id, card);
+                    fillCard(card, record);
+                    if (firstRender) {
+                        setSlot(card, slot);
+                        area.appendChild(card.el);
+                    } else {
+                        // Enters from the SCAN side and pulses 2 s (FR-006).
+                        card.el.classList.add('entering', 'is-new');
+                        area.appendChild(card.el);
+                        card.el.getBoundingClientRect();
+                        card.el.classList.remove('entering');
+                        setSlot(card, slot);
+                        setTimeout(() => card.el.classList.remove('is-new'), 2000);
+                    }
+                    return;
+                }
+                // A toggle being saved shows its own status until a poll sent after its answer (FR-005).
+                const toggleBusy = togglesInFlight.has(record.id)
+                    || requestedAt < (toggleSettledAt.get(record.id) || 0);
+                if (!toggleBusy && cardSignature(record) !== card.signature) fillCard(card, record);
+                setSlot(card, slot);
+            });
+            firstRender = false;
         }
 
-        async function toggleCompliance(record, element) {
-            const newStatus = !record.isCompliant;
-            
-            // UI Optimiste
-            const icon = element.querySelector('.status-icon');
-            if (!newStatus) { element.classList.add('defect'); icon.innerText = '⚠️'; }
-            else { element.classList.remove('defect'); icon.innerText = '✅'; }
+        function createCard(recordId) {
+            const el = document.createElement('div');
+            el.className = 'box-container';
+            el.dataset.recordId = recordId;
+            let tap = null;
 
-            await setCompliance(record, newStatus);
+            // A tap acts on this card's record, even if the card slides under the finger meanwhile: the pointer is
+            // captured by the card, and the screen never pauses (spec 020, FR-004, FR-005, research R4).
+            el.addEventListener('pointerdown', event => {
+                if (event.button > 0 || event.target.closest('.lift-actions')) return;
+                tap = { pointerId: event.pointerId, x: event.clientX, y: event.clientY };
+                try { el.setPointerCapture(event.pointerId); } catch (e) { /* card already removed */ }
+            });
+            el.addEventListener('pointerup', event => {
+                const started = tap;
+                tap = null;
+                if (!started || started.pointerId !== event.pointerId) return;
+                if (Math.hypot(event.clientX - started.x, event.clientY - started.y) >= TAP_MAX_MOVE_PX) return;
+                if (el.classList.contains('leaving')) return;
+                const card = cards.get(el.dataset.recordId);
+                // Decided from the status shown now: a card can turn Cheat, or be lifted, after it was drawn (FR-009).
+                if (!card || isAnomalyStatus(statusKeyOf(card.record))) return;
+                toggleCompliance(card);
+            });
+            el.addEventListener('pointercancel', () => { tap = null; });
+            return el;
         }
 
-        async function setCompliance(record, isCompliant) {
+        function fillCard(card, record) {
+            const el = card.el;
+            const statusKey = statusKeyOf(record);
+            const status = STATUSES[statusKey] || STATUSES.NON_CONFORME;
+            const isAnomaly = isAnomalyStatus(statusKey);
+
+            el.classList.remove('defect', 'doublon', 'cheat', 'anomaly');
+            status.cls.split(' ').filter(Boolean).forEach(cls => el.classList.add(cls));
+
+            const timeStr = new Date(record.creationDate).toLocaleTimeString('fr-FR');
+            const activity = record.activityName
+                ? `<div class="record-activity">${escapeHtml(record.activityName)}</div>`
+                : '<div class="record-activity none">Sans activité</div>';
+            const liftActions = isAnomaly && canLiftAnomalies
+                ? `<div class="lift-actions">
+                       <button type="button" data-compliant="true">Conforme</button>
+                       <button type="button" data-compliant="false">Non conforme</button>
+                   </div>`
+                : '';
+
+            el.innerHTML = `
+                <div class="box-card">
+                    <div class="rank-label">${RANK_LABELS[card.slot] || ''}</div>
+                    <div class="status-icon">${status.icon}</div>
+                    <div class="status-label">${status.label}</div>
+                    <div class="timestamp">${timeStr}</div>
+                    ${activity}
+                    ${liftActions}
+                </div>
+            `;
+
+            // Set by the scan: only an Administrateur lifts it, with an explicit choice (spec 015, FR-010).
+            el.querySelectorAll('.lift-actions button').forEach(button => button.addEventListener('click', event => {
+                event.stopPropagation();
+                setCompliance(card.record, button.dataset.compliant === 'true');
+            }));
+
+            card.record = record;
+            card.signature = cardSignature(record);
+        }
+
+        function setSlot(card, slot) {
+            card.slot = slot;
+            card.el.classList.remove('slot-0', 'slot-1', 'slot-2');
+            card.el.classList.add(`slot-${slot}`);
+            const rank = card.el.querySelector('.rank-label');
+            if (rank) rank.textContent = RANK_LABELS[slot];
+        }
+
+        function removeCard(el) {
+            el.classList.add('leaving');
+            el.classList.remove('slot-0', 'slot-1', 'slot-2', 'is-new');
+            const remove = () => el.remove();
+            el.addEventListener('transitionend', remove, { once: true });
+            setTimeout(remove, 600);
+        }
+
+        async function toggleCompliance(card) {
+            const record = card.record;
+            const isCompliant = !record.isCompliant;
+
+            // UI Optimiste : le nouveau statut s'affiche aussitôt (FR-005)
+            fillCard(card, { ...record, isCompliant, status: isCompliant ? 'CONFORME' : 'NON_CONFORME' });
+
+            await setCompliance(record, isCompliant);
+        }
+
+        // PATCHes of one record are sent one after the other, so the server applies them in tap order and the last tap
+        // wins; sent together, two quick taps could be applied in reverse (FR-005).
+        function setCompliance(record, isCompliant) {
+            togglesInFlight.set(record.id, (togglesInFlight.get(record.id) || 0) + 1);
+            const previous = toggleChains.get(record.id) || Promise.resolve();
+            const chain = previous.then(() => sendCompliance(record, isCompliant));
+            toggleChains.set(record.id, chain);
+            return chain;
+        }
+
+        async function sendCompliance(record, isCompliant) {
             try {
                 // PATCH /records/{recordId}/conformity
                 const response = await apiFetch(`/records/${record.id}/conformity`, {
@@ -384,10 +518,20 @@
                     throw new Error(response.status === 403 ? 'non autorisé' : `API: ${response.status}`);
                 }
             } catch (e) {
-                // No browser dialog on the line screen: the status line says it, the refresh restores the card.
+                // No browser dialog on the line screen: the status line says it for a few seconds, the refresh
+                // restores the card.
                 updateSystemStatus(false, "Erreur mise à jour : " + (e.message || "conformité non modifiée"));
+                toggleErrorUntil = Date.now() + TOGGLE_ERROR_DISPLAY_MS;
+            } finally {
+                const pending = togglesInFlight.get(record.id) - 1;
+                if (pending > 0) {
+                    togglesInFlight.set(record.id, pending);
+                } else {
+                    togglesInFlight.delete(record.id);
+                    toggleChains.delete(record.id);
+                }
+                toggleSettledAt.set(record.id, Date.now());
             }
-            currentRecordsHash = "";
             fetchRecords(); // Refresh
         }
 
@@ -511,6 +655,8 @@
             const indic = document.getElementById('status-indicator');
 
             if (isOk) {
+                // A refused toggle stays readable: the next successful poll (500 ms) would otherwise erase it at once.
+                if (Date.now() < toggleErrorUntil) return;
                 dot.style.background = "limegreen";
                 txt.innerText = "SYSTÈME ACTIF";
                 indic.className = "";
