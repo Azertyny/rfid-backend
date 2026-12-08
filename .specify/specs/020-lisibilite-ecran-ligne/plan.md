@@ -12,7 +12,8 @@ The line screen (`front/reader.html`) shows 3 large cards instead of 5 identical
 and stays still under the operator's finger:
 
 1. **3 cards, order made obvious** (US1, FR-001–FR-003b): keep the first 3 of the 10 records the API already returns
-   (R1, R2); slot 0 (newest, against SCAN) biggest and brightest, slots 1–2 smaller and dimmed, each with a rank label
+   (R1, R2); slot 0 (newest, against SCAN) slightly smaller than slot 1, the largest (clarification
+   2026-12-08), slot 2 smallest and dimmed, each with a rank label
    « Dernière » / « Avant-dernière » / « Précédente »; colour by status only (R7). Every card shows its status label
    (R8).
 2. **Stable, safe tap** (US2, FR-004–FR-006, FR-008): keyed rendering by record id instead of rebuilding the track

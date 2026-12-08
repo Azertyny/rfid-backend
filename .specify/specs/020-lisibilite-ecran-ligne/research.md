@@ -78,12 +78,14 @@ Spec: [spec.md](spec.md). Current screen: `front/reader.html` (`renderBoxes`, `t
 
   | Slot | Rank label        | Scale | Brightness |
   |------|-------------------|-------|------------|
-  | 0    | « Dernière »      | 100 % | 100 %      |
-  | 1    | « Avant-dernière »| ~80 % | ~85 %      |
+  | 0    | « Dernière »      | ~85 % | 100 %      |
+  | 1    | « Avant-dernière »| 100 % | 100 %      |
   | 2    | « Précédente »    | ~65 % | ~70 %      |
 
-  Slot 0 takes about 40 % of the belt width and most of its height; the label sits at the top of each card in large
-  type (≥ 2 rem on slot 0). The status label (« Conforme », « Non conforme », « Doublon / perdu », « Cheat ») is now
+  Since the 2026-12-08 clarification, slot 1 (« Avant-dernière ») is the largest card: about 38 % of the belt width
+  and most of its height; slot 0 stays against the SCAN zone, a little smaller, and carries the 2 s "new" pulse;
+  slot 2 is the smallest and the only dimmed one. The label sits at the top of each card in large type (≥ 2 rem
+  before scaling). The status label (« Conforme », « Non conforme », « Doublon / perdu », « Cheat ») is now
   shown on every card, not only on anomalies, in large type, with the icon. Background and border colours stay those
   of spec 015 per status; dimming uses `filter: brightness()` so the hue is kept.
 - **Rationale**: the spec forbids colour per crate or rank; size, place, brightness and words carry the order. At
