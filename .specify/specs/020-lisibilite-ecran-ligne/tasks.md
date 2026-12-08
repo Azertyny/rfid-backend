@@ -58,8 +58,9 @@ decreasing size and brightness, same colour for same status; 3 scans in the same
 
 - [X] T004 [US1] In the `<style>` of `front/reader.html`, turn `#track-area` into a positioned area holding up to 3
   absolutely positioned `.box-container` cards placed by slot class `.slot-0`, `.slot-1`, `.slot-2` (contract
-  "Cards"): slot 0 next to the SCAN zone at ~40 % of the belt width and most of its height, slots 1 and 2 to its right
-  with `transform: scale(~0.8)` / `scale(~0.65)` and `filter: brightness(0.85)` / `brightness(0.7)` (research R7);
+  "Cards"): slot 0 next to the SCAN zone with `transform: scale(~0.85)`, slot 1 to its right at full size (~38 % of
+  the belt width, most of its height, the largest card since the 2026-12-08 clarification), slot 2 with
+  `scale(~0.65)` and `filter: brightness(0.7)` (research R7);
   remove the fixed `280px` width / `60vh` height rules. Do not use `opacity` for dimming and do not add any colour per
   slot (FR-003b).
 - [X] T005 [US1] In `renderBoxes` of `front/reader.html`, set each card's slot from its index in `records.slice(0, 3)`
@@ -68,7 +69,7 @@ decreasing size and brightness, same colour for same status; 3 scans in the same
 - [X] T006 [US1] In `fillCard` of `front/reader.html`, add a rank label at the top of the card from a constant
   `RANK_LABELS = ['Dernière', 'Avant-dernière', 'Précédente']` (FR-003a), updated when the card changes slot; style
   `.rank-label` uppercase, white on dark / black on yellow-blue-red backgrounds per status as `.status-label` does
-  today, ≥ 2rem in slot 0.
+  today, ≥ 2rem before scaling (full size in slot 1).
 - [X] T007 [US1] In `fillCard` of `front/reader.html`, show the status label (`STATUSES[...].label`) on every card,
   not only on anomalies (research R8), keeping the per-status colours of spec 015 (`.defect`, `.doublon`, `.cheat`).
 
@@ -118,7 +119,7 @@ keeps sliding with its new status, the screen never pauses (quickstart scenarios
 **Independent Test**: show the 4 statuses on the kiosk screen and read them from 2 m (quickstart scenario 8).
 
 - [X] T012 [US3] In the `<style>` of `front/reader.html`, size card content for distance: status icon and status
-  label ≥ 3rem in slot 0 (they scale down with the slot), time ≥ 2rem, activity ≥ 1.4rem; check that the 3 slots fit
+  label ≥ 3rem before scaling (they scale down with the slot), time ≥ 2rem, activity ≥ 1.4rem; check that the 3 slots fit
   without scrolling at the kiosk resolution and at 1366×768 (no horizontal overflow of `#track-area`, header and
   activity banner unchanged).
 - [X] T013 [US3] In `front/reader.html`, check the contrast of the rank label, status label and time on each status

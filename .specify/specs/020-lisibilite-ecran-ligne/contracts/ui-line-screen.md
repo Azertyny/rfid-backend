@@ -8,24 +8,26 @@ chooser and line chooser are unchanged.
 ```text
 ┌──────────────────────────────────────────────────────────────────────────────┐
 │ Ligne L1            Activité : Fraise  [Changer]                  10:42:07   │
-├──────┬───────────────────────────────┬─────────────────────┬─────────────────┤
-│      │ DERNIÈRE                      │ AVANT-DERNIÈRE      │ PRÉCÉDENTE      │
-│  S   │                               │                     │                 │
-│  C   │        ✅  CONFORME            │   ⚠️ NON CONFORME   │  ✅ CONFORME    │
-│  A   │          10:42:05             │     10:42:05        │   10:41:58      │
-│  N   │           Fraise              │      Fraise         │    Fraise       │
-│      │   (100 %, bright, pulse 2 s)  │   (~80 %, ~85 %)    │ (~65 %, ~70 %)  │
-└──────┴───────────────────────────────┴─────────────────────┴─────────────────┘
+├──────┬─────────────────────────┬───────────────────────────────┬─────────────────┤
+│      │ DERNIÈRE                │ AVANT-DERNIÈRE                │ PRÉCÉDENTE      │
+│  S   │                         │                               │                 │
+│  C   │      ✅  CONFORME        │       ⚠️ NON CONFORME          │  ✅ CONFORME    │
+│  A   │        10:42:05         │          10:42:05             │   10:41:58      │
+│  N   │         Fraise          │           Fraise              │    Fraise       │
+│      │ (~85 %, bright, pulse)  │       (100 %, bright)         │ (~65 %, ~70 %)  │
+└──────┴─────────────────────────┴───────────────────────────────┴─────────────────┘
 ```
 
 ## Cards
 
 | Slot | Record (API order) | Rank label         | Scale | Brightness |
 |------|--------------------|--------------------|-------|------------|
-| 0    | newest             | « Dernière »       | 100 % | 100 %      |
-| 1    | 2nd                | « Avant-dernière » | ~80 % | ~85 %      |
+| 0    | newest             | « Dernière »       | ~85 % | 100 %      |
+| 1    | 2nd                | « Avant-dernière » | 100 % | 100 %      |
 | 2    | 3rd                | « Précédente »     | ~65 % | ~70 %      |
 
+- The « Avant-dernière » card is the largest (clarification 2026-12-08, FR-003); the three cards fit side by side
+  on the track without overlapping.
 - Fewer than 3 records: only those slots are drawn, no empty card.
 - Content: rank label, status icon + status label (every status), time `HH:MM:SS`, activity or « Sans activité »;
   on Doublon / perdu or Cheat for an Administrateur session, the « Conforme » / « Non conforme » lift buttons.

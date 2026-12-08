@@ -46,14 +46,20 @@ ni qui peut basculer la conformité ou lever une anomalie (specs `008`, `015`, `
   permanence ; un toucher agit toujours sur la caisse de la carte touchée, même si la carte glisse pendant le toucher.
   Le maintien de 3 s après un toucher, prévu un temps, n'est pas retenu.
 
+### Session 2026-12-08
+
+- Q: Quelle taille pour la carte de l'avant-dernière caisse par rapport à la plus récente ? → A: Plus grande que la
+  plus récente : la carte « Avant-dernière » est la plus grande de l'écran. La plus récente reste contre la zone SCAN,
+  plus petite qu'elle ; la « Précédente » reste la plus petite et la plus atténuée.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Rattacher chaque caisse à sa carte par l'ordre de passage (Priority: P1)
 
 Plusieurs caisses passent devant le lecteur à quelques secondes, voire dans la même seconde. Rien sur la caisse ne la
 désigne : l'opérateur sait seulement qu'elle est « celle qui vient de passer », « l'avant-dernière » ou
-« l'antépénultième ». L'écran présente les 3 dernières caisses dans l'ordre du convoyeur, la plus récente nettement
-mise en avant contre la zone SCAN, les deux précédentes à sa suite. L'opérateur retrouve la carte d'une caisse sans
+« l'antépénultième ». L'écran présente les 3 dernières caisses dans l'ordre du convoyeur, la plus récente contre la
+zone SCAN et signalée comme nouvelle, l'avant-dernière à sa suite en plus grand, la précédente ensuite en plus petit. L'opérateur retrouve la carte d'une caisse sans
 hésiter.
 
 **Why this priority**: c'est le cœur du problème : tant que l'ordre n'est pas évident, l'opérateur ne peut pas marquer
@@ -66,9 +72,9 @@ caisses physiques (« celle du milieu ») touche la bonne carte du premier coup.
 
 1. **Given** trois caisses lues dans la même seconde, **When** l'opérateur regarde l'écran, **Then** les trois cartes
    apparaissent dans leur ordre de passage, la plus récente à côté de la zone SCAN, et cet ordre se lit sans ambiguïté.
-2. **Given** une nouvelle caisse lue, **When** l'écran se met à jour, **Then** sa carte est la plus visible de l'écran
-   (place contre la zone SCAN, plus grande), et les deux précédentes se distinguent clairement comme plus anciennes
-   (plus petites, légèrement atténuées, chacune avec son libellé de rang).
+2. **Given** une nouvelle caisse lue, **When** l'écran se met à jour, **Then** sa carte prend la place contre la zone SCAN
+   avec le signal de nouvelle lecture ; la carte « Avant-dernière » est la plus grande de l'écran, et la
+   « Précédente » la plus petite et légèrement atténuée ; chaque carte porte son libellé de rang.
 4. **Given** trois caisses de même statut, **When** l'opérateur regarde l'écran, **Then** les trois cartes ont la même
    couleur et se distinguent seulement par leur position, leur taille et leur libellé de rang.
 3. **Given** une 4ᵉ caisse lue, **When** l'écran se met à jour, **Then** la plus ancienne des trois sort de l'écran et
@@ -150,9 +156,10 @@ Cheat) se lit de loin, depuis le poste de travail, sans s'approcher de l'écran.
 - **FR-001**: L'écran MUST afficher les **3** dernières lectures de la ligne, et seulement elles.
 - **FR-002**: Les cartes MUST être présentées dans l'ordre de passage des caisses, la plus récente contre la zone SCAN,
   de sorte que l'ordre se lise sans ambiguïté, même pour des lectures de la même seconde.
-- **FR-003**: La carte de la lecture la plus récente MUST être mise en avant par rapport aux deux précédentes :
-  la plus grande, contre la zone SCAN ; les deux précédentes plus petites à mesure qu'elles s'éloignent et
-  légèrement atténuées, sans que leur couleur de statut change.
+- **FR-003**: Les tailles des cartes MUST suivre leur rang : la carte « Avant-dernière » est la plus grande de
+  l'écran ; la carte la plus récente, contre la zone SCAN, est plus petite qu'elle ; la carte « Précédente » est la
+  plus petite et légèrement atténuée. Aucune de ces différences ne change la couleur de statut. Les 3 cartes tiennent
+  à l'écran sans se chevaucher ni masquer de libellé.
 - **FR-003a**: Chaque carte MUST porter un libellé de rang lisible à 2 mètres (« Dernière », « Avant-dernière »,
   « Précédente », ou 1 · 2 · 3 compté depuis la zone SCAN).
 - **FR-003b**: La couleur d'une carte MUST dépendre de son statut seul (spec `015`) : aucune couleur n'est attribuée
